@@ -1,8 +1,8 @@
 # Equip Global website
 
-The production website is the five-page static HTML/CSS/JavaScript site in [`docs/`](docs/). GitHub Pages deploys that folder automatically on pushes to `main` through `.github/workflows/pages.yml`.
+The five-page static HTML/CSS/JavaScript site in [`docs/`](docs/) is published from the `docs` folder on the `main` branch with GitHub Pages. It has no build step or runtime package dependencies.
 
-The earlier Next.js App Router source remains in `app/` as historical implementation. It is not the version published by GitHub Pages. To change the live site, edit the HTML pages, `styles.css`, `site.js`, assets, or `plan.md` under `docs/`.
+The earlier Next.js App Router source remains in `app/` as historical implementation and is not the version published by GitHub Pages. To change the live site, edit the HTML pages, `styles.css`, `site.js`, assets, or `plan.md` under `docs/` and push to `main`.
 
 ## Local preview
 
