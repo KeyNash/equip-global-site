@@ -5,17 +5,24 @@
     saved = localStorage.getItem("equip-theme");
   if (saved === "light" || saved === "dark") r.dataset.theme = saved;
   function label() {
-    if (!t) return;
     const dark =
       (r.dataset.theme ||
         (matchMedia("(prefers-color-scheme:dark)").matches
           ? "dark"
           : "light")) === "dark";
-    t.textContent = dark ? "☼" : "◐";
-    t.setAttribute(
-      "aria-label",
-      dark ? "Switch to light mode" : "Switch to dark mode",
-    );
+    if (t) {
+      t.textContent = dark ? "☼" : "◐";
+      t.setAttribute(
+        "aria-label",
+        dark ? "Switch to light mode" : "Switch to dark mode",
+      );
+    }
+    document
+      .querySelector("[data-favicon]")
+      ?.setAttribute(
+        "href",
+        `assets/site/equip_global_${dark ? "dark" : "light"}_mode.svg`,
+      );
   }
   label();
   t?.addEventListener("click", () => {
@@ -26,19 +33,59 @@
     localStorage.setItem("equip-theme", r.dataset.theme);
     label();
   });
-  const b = document.querySelector("[data-menu]"),
-    n = document.querySelector("[data-mobile]");
-  b?.addEventListener("click", () => {
-    const o = b.getAttribute("aria-expanded") !== "true";
-    b.setAttribute("aria-expanded", String(o));
-    n?.classList.toggle("open", o);
-  });
-  n?.querySelectorAll("a").forEach((a) =>
-    a.addEventListener("click", () => {
-      n.classList.remove("open");
-      b?.setAttribute("aria-expanded", "false");
-    }),
-  );
+  const mobileNav = document.querySelector(".mobile");
+  if (mobileNav) {
+    const isMobile = matchMedia("(max-width: 679px)");
+    const pages = [...mobileNav.querySelectorAll("a")];
+    const currentIndex = pages.findIndex((link) => link.hasAttribute("aria-current"));
+    const nextPage = pages[currentIndex + 1];
+    let extraScroll = 0;
+    let touchY = null;
+    let advancing = false;
+    const threshold = () => window.innerHeight * 0.2;
+    const atPageEnd = () =>
+      document.documentElement.scrollHeight - window.scrollY - window.innerHeight <= 2;
+    const advance = (distance) => {
+      if (!isMobile.matches || advancing || !nextPage || !atPageEnd()) return;
+      extraScroll += distance;
+      if (extraScroll >= threshold()) {
+        advancing = true;
+        window.location.assign(nextPage.href);
+      }
+    };
+
+    window.addEventListener(
+      "wheel",
+      (event) => {
+        if (event.deltaY > 0) advance(event.deltaY);
+        else extraScroll = 0;
+      },
+      { passive: true },
+    );
+    window.addEventListener(
+      "touchstart",
+      (event) => {
+        touchY = event.touches[0]?.clientY ?? null;
+      },
+      { passive: true },
+    );
+    window.addEventListener(
+      "touchmove",
+      (event) => {
+        const nextY = event.touches[0]?.clientY;
+        if (touchY === null || nextY === undefined) return;
+        const distance = touchY - nextY;
+        touchY = nextY;
+        if (distance > 0) advance(distance);
+        else if (distance < 0) extraScroll = 0;
+      },
+      { passive: true },
+    );
+    window.addEventListener("touchend", () => (touchY = null), { passive: true });
+    window.addEventListener("scroll", () => {
+      if (!atPageEnd()) extraScroll = 0;
+    }, { passive: true });
+  }
   // Keep the photo accordion usable by pointer, keyboard, and touch.
   document.querySelectorAll(".accordion-item").forEach((item) => {
     const activate = () => {

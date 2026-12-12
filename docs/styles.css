@@ -234,12 +234,36 @@ header {
 .brand {
   display: flex;
   align-items: center;
-  gap: 11px;
 }
-.brand svg {
-  width: 38px;
-  height: 38px;
-  color: var(--text);
+.brand::after {
+  display: none;
+}
+.brand-logo {
+  width: 72px;
+  height: 62px;
+  object-fit: contain;
+}
+.brand-logo--light,
+.small-brand-logo--light {
+  display: none;
+}
+:root[data-theme="light"] .brand-logo--dark,
+:root[data-theme="light"] .small-brand-logo--dark {
+  display: none;
+}
+:root[data-theme="light"] .brand-logo--light,
+:root[data-theme="light"] .small-brand-logo--light {
+  display: block;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .brand-logo--dark,
+  :root:not([data-theme]) .small-brand-logo--dark {
+    display: none;
+  }
+  :root:not([data-theme]) .brand-logo--light,
+  :root:not([data-theme]) .small-brand-logo--light {
+    display: block;
+  }
 }
 .brand strong {
   display: grid;
@@ -257,30 +281,37 @@ header {
 .links {
   display: none;
   align-items: center;
-  gap: clamp(16px, 2.3vw, 32px);
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
 }
 .links a {
   position: relative;
   color: var(--soft);
   font-size: 10px;
   font-weight: 700;
-  padding: 9px 0;
+  padding: 9px 12px;
+  border-radius: 999px;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.2s;
 }
 .links a:after {
-  position: absolute;
-  bottom: 2px;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  background: var(--lime);
-  content: "";
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.2s;
+  display: none;
 }
-.links a:hover:after,
-.links a[aria-current="page"]:after {
-  transform: scaleX(1);
+.links a:hover {
+  background: var(--surface2);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+.links a[aria-current="page"],
+.links a[aria-current="page"]:hover {
+  background: var(--lime);
+  color: #0b0d0c;
+  box-shadow: 0 2px 10px #c1f5422b;
 }
 .actions {
   display: flex;
@@ -293,8 +324,7 @@ header {
   padding-inline: 13px;
   font-size: 9px;
 }
-.theme,
-.menu {
+.theme {
   width: 41px;
   height: 41px;
   display: grid;
@@ -304,44 +334,49 @@ header {
   background: transparent;
   cursor: pointer;
 }
-.theme:hover,
-.menu:hover {
+.theme:hover {
   border-color: var(--lime);
 }
-.menu {
-  gap: 4px;
-  align-content: center;
-}
-.menu i {
-  display: block;
-  width: 15px;
-  height: 1px;
-  background: var(--text);
-  transition: 0.2s;
-}
-.menu[aria-expanded="true"] i:first-child {
-  transform: translateY(2.5px) rotate(45deg);
-}
-.menu[aria-expanded="true"] i:last-child {
-  transform: translateY(-2.5px) rotate(-45deg);
-}
 .mobile {
-  display: none;
-  padding: 5px 24px 20px;
-  border-top: 1px solid var(--line);
-  background: var(--bg);
-}
-.mobile.open {
+  position: fixed;
+  z-index: 40;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--header);
+  backdrop-filter: blur(18px);
 }
 .mobile a {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 12px;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 9px;
   font-weight: 700;
+  transition: color 0.2s, transform 0.2s;
 }
-.mobile a[aria-current="page"] {
+.mobile a svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mobile a[aria-current="page"],
+.mobile a:hover {
   color: var(--lime);
+}
+body {
+  padding-bottom: calc(68px + env(safe-area-inset-bottom));
 }
 .hero {
   min-height: min(740px, calc(100svh - 76px));
@@ -929,14 +964,11 @@ footer {
 .small-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-weight: 800;
-  letter-spacing: 0.13em;
-  color: var(--text);
 }
-.small-brand svg {
-  width: 27px;
-  height: 27px;
+.small-brand-logo {
+  width: 88px;
+  height: 58px;
+  object-fit: contain;
 }
 @media (min-width: 680px) {
   .container {
@@ -945,9 +977,11 @@ footer {
   .links {
     display: flex;
   }
-  .menu,
   .mobile {
     display: none !important;
+  }
+  body {
+    padding-bottom: 0;
   }
   .nav-cta {
     display: inline-flex;
@@ -1034,6 +1068,27 @@ footer {
     justify-content: space-between;
   }
 }
+@media (min-width: 680px) and (max-width: 899px) {
+  .nav {
+    gap: 8px;
+  }
+  .brand-logo {
+    width: 58px;
+    height: 54px;
+  }
+  .links {
+    gap: 1px;
+    padding: 3px;
+  }
+  .links a {
+    padding: 8px 7px;
+    font-size: 8px;
+    white-space: nowrap;
+  }
+  .nav-cta {
+    display: none;
+  }
+}
 @media (min-width: 1000px) {
   .hero {
     min-height: min(750px, calc(100svh - 76px));
@@ -1066,15 +1121,11 @@ footer {
   .nav {
     min-height: 68px;
   }
-  .brand svg {
-    width: 32px;
-    height: 32px;
+  .brand-logo {
+    width: 64px;
+    height: 54px;
   }
-  .brand strong {
-    font-size: 10px;
-  }
-  .theme,
-  .menu {
+  .theme {
     width: 38px;
     height: 38px;
   }
@@ -1159,6 +1210,21 @@ footer {
 }
 
 @media (max-width: 679px) {
+  .brand {
+    gap: 10px;
+  }
+  .brand::after {
+    display: block;
+    padding-left: 10px;
+    border-left: 2px solid var(--lime);
+    color: var(--muted);
+    content: "BIBLE-BASED\A PASTOR TRAINING";
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    line-height: 1.65;
+    white-space: pre;
+  }
   .accordion-item {
     min-height: 270px;
     transition:
